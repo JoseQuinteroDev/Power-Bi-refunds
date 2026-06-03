@@ -1,0 +1,45 @@
+# ============================================================
+#  SECRETS — never commit
+# ============================================================
+contraseñas_app.txt
+contrasenas_app.txt
+**/connstr.txt
+**/msmdsrv.port.txt
+*.token
+*.secret
+.env
+
+# ============================================================
+#  Power BI binaries — embed credentials (in parameters) and
+#  cached model data. Never commit.
+# ============================================================
+*.pbix
+*.pbit
+
+# ============================================================
+#  Byte-exact backups of the original reports
+# ============================================================
+_backup_*/
+
+# ============================================================
+#  Internal working files with REAL client data
+#  (store domain, dataset/tenant GUIDs, sales/returns figures,
+#   bilingual debugging logs). Kept local — the public portfolio
+#   is README.md, /src and /docs (anonymized).
+# ============================================================
+CLAUDE.md
+prompt_shopify_refunds.md
+v2-validacion/
+_extract/
+
+# ============================================================
+#  OS / editor noise
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.tmp
+*.bak
+.vscode/
+.idea/

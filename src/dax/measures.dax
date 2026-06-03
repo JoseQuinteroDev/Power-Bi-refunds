@@ -1,0 +1,50 @@
+// =============================================================================
+//  Returns + net-sales validation measures
+// -----------------------------------------------------------------------------
+//  Key idea: the dashboard's returns input is replaced with an API-sourced,
+//  NET (post-discount, ex-VAT) figure that matches Shopify's Returns report.
+//  The line-item "subtotal" is the LIST price (pre-discount) and overstates
+//  returns ~16% — so the validated figure is derived from actual cash refunded.
+// =============================================================================
+
+// --- Returns from the API ----------------------------------------------------
+
+// Net merchandise refunded, ex-VAT = actual cash refunded − VAT.
+// (Matches Shopify "Returns" to the cent in validation months.)
+Returns API (net, ex-VAT) =
+SUM ( Refunds[total_refunded] ) - SUM ( RefundLineItems[tax_amount] )
+
+// For comparison only: list-price basis (pre-discount). Intentionally NOT used
+// in the waterfall — it overstates returns by the embedded discount.
+Returns API (list, ex-VAT) =
+SUM ( RefundLineItems[subtotal_net] )
+
+// Refund headers / counts (sanity + dashboard tiles)
+N refunds          = COUNTROWS ( Refunds )
+N orders w/ refund = DISTINCTCOUNT ( Refunds[order_id] )
+
+
+// --- Net-sales waterfall (v2) -------------------------------------------------
+// [Gross Sales] and [Discounts] come from the productive (live-connected)
+// model; only the returns input is swapped for the API value.
+
+Net Sales v2 (ex-VAT) =
+[Gross Sales] - [Discounts] - [Returns API (net, ex-VAT)]
+
+// Same convention as the productive model: flat 21% to gross up.
+Net Sales v2 (inc-VAT) =
+[Net Sales v2 (ex-VAT)] * 1.21
+
+
+// --- Validation ---------------------------------------------------------------
+// [Shopify Returns (checkpoint)] is the manual figure read from Shopify's
+// Returns report for the period — the source of truth.
+
+Returns gap vs Shopify (EUR) =
+[Returns API (net, ex-VAT)] - [Shopify Returns (checkpoint)]
+
+Returns gap vs Shopify (%) =
+DIVIDE (
+    [Returns gap vs Shopify (EUR)],
+    [Shopify Returns (checkpoint)]
+)
